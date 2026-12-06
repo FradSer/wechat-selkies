@@ -219,6 +219,21 @@ devices:
   - /dev/dri:/dev/dri
 ```
 
+### AI Data Control (MCP)
+
+The project includes an [MCP server](mcp/README.md) that lets an AI read structured Qt accessibility data from the WeChat window (roles, names, message text, widget states) and act on elements by path. It does not capture or return screenshots; Chinese input goes through the clipboard.
+
+Rebuild the image to install `at-spi2-core`, `python3-pyatspi`, `xclip` and `xdotool`, and to enable `QT_ACCESSIBILITY=1`. Diagnose with:
+
+```bash
+docker compose build && docker compose up -d --force-recreate
+docker exec -it wechat-selkies /scripts/mcp/run.sh doctor
+```
+
+The MCP server runs on the host and calls the in-container bridge through `docker exec`; no extra port is opened. Full configuration and tool descriptions are in [mcp/README.md](mcp/README.md).
+
+> This bridge sees rendered UI content, not the WeChat database: it cannot retrieve full history or search offline. Sending is ordinary desktop input.
+
 ## Directory Structure
 
 ```
@@ -229,6 +244,7 @@ wechat-selkies/
 ├── LICENSE                     # License
 ├── README.md                   # Project documentation (Chinese)
 ├── README_en.md                # Project documentation (English)
+├── mcp/                        # MCP data bridge
 ├── config/                     # Configuration and data persistence directory
 └── root/                       # Container initialization files
     ├── defaults/

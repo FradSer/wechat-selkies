@@ -28,7 +28,8 @@ RUN apt-get update && \
     libgtk-3-0 libnspr4 libnss3 libpango-1.0-0 libpangocairo-1.0-0 libstdc++6 libx11-6 \
     libxcomposite1 libxdamage1 libxext6 libxfixes3 libxi6 libxrandr2 libxrender1 \
     libxss1 libxtst6 libatomic1 libxcomposite1 libxrender1 libxrandr2 libxkbcommon-x11-0 \
-    libfontconfig1 libdbus-1-3 libnss3 libx11-xcb1 stalonetray inotify-tools
+    libfontconfig1 libdbus-1-3 libnss3 libx11-xcb1 stalonetray inotify-tools \
+    at-spi2-core python3-pyatspi xclip xdotool
 
 ARG INSTALL_PCMANFM
 RUN if [ "$INSTALL_PCMANFM" = "true" ]; then \
@@ -114,6 +115,8 @@ ENV TZ="Asia/Shanghai"
 ENV LC_ALL="zh_CN.UTF-8"
 ENV AUTO_START_WECHAT="true"
 ENV AUTO_START_QQ="false"
+ENV QT_ACCESSIBILITY="1"
+ENV QT_LINUX_ACCESSIBILITY_ALWAYS_ON="1"
 ENV ENABLE_WECHAT_NIGHTLY_RESTART="false"
 ENV WECHAT_NIGHTLY_STOP_TIME="23:30"
 ENV WECHAT_NIGHTLY_START_TIME="01:30"
@@ -127,3 +130,4 @@ RUN cp /usr/share/icons/hicolor/128x128/apps/wechat.png /usr/share/selkies/www/i
 
 # add local files
 COPY /root /
+RUN chmod +x /scripts/mcp/run.sh

@@ -20,6 +20,7 @@ wechat-selkies/
 │   │   └── menu.xml            # Openbox 右键菜单模板（静态基础项）
 │   └── scripts/
 │       ├── start.sh            # 主启动脚本：openbox配置 → 菜单刷新 → 监听桌面 → 启动应用
+│       ├── mcp/                # 容器内 AT-SPI 数据桥接 + SQLCipher Key 提取
 │       ├── refresh-menu.sh     # 合并 menu.xml + ~/Desktop/*.desktop → 生成最终菜单
 │       ├── window_switcher.py  # ⚠️ 已废弃，仅保留
 │       ├── wechat/             # wechat-start.sh / wechat-restart.sh / wechat-unminimize.sh
@@ -39,6 +40,7 @@ wechat-selkies/
 | 修改菜单动态生成逻辑 | `root/scripts/refresh-menu.sh` | 解析 .desktop 文件的 Name/Exec/Icon 字段，处理图标搜索 |
 | 添加新应用启动/重启脚本 | `root/scripts/<app>/` | 遵循 wechat/ 目录模式: start.sh + restart.sh |
 | 修改环境变量 | `Dockerfile` (ENV) + `docker-compose.yml` (environment) | 两处需同步 |
+| AI 数据读取/MCP | `mcp/` + `root/scripts/mcp/` | 宿主机 MCP → `docker exec` → AT-SPI 桥接；数据库 Key 提取见 `mcp/README.md` |
 | CI/CD | `.github/workflows/docker.yml` | tag v* 触发，多架构 buildx，可选推送 Docker Hub |
 | Issue 自动化 | `.github/workflows/issue-validation.yml` + `cleanup-issues.yml` | 标题/描述校验 + 7天自动关闭 |
 
@@ -79,6 +81,15 @@ docker-compose logs -f wechat-selkies
 
 # 进入容器调试
 docker exec -it wechat-selkies bash
+
+# 诊断 AI 无障碍桥接
+docker exec -it wechat-selkies /scripts/mcp/run.sh doctor
+
+# 提取 SQLCipher 数据库 Key（登录后）
+docker exec -it wechat-selkies /scripts/mcp/db_key_extract.py
+
+# MCP 与桥接测试（先按 mcp/README.md 安装依赖）
+cd mcp && .venv/bin/python -m unittest discover -s tests -v
 
 # 清理升级问题
 rm -rf ./config/.config/openbox

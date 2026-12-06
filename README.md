@@ -221,6 +221,21 @@ devices:
   - /dev/dri:/dev/dri
 ```
 
+### AI 数据控制（MCP）
+
+项目提供 [MCP 服务](mcp/README.md)，让 AI 通过 Qt 无障碍树读取微信界面的结构化文本（角色、名称、消息文本、控件状态），并按元素路径点击、输入和滚动。该方式不截屏、不传输图像，中文输入通过剪贴板完成。
+
+需要重新构建镜像以安装 `at-spi2-core`、`python3-pyatspi`、`xclip`、`xdotool`，并启用 `QT_ACCESSIBILITY=1`。诊断命令：
+
+```bash
+docker compose build && docker compose up -d --force-recreate
+docker exec -it wechat-selkies /scripts/mcp/run.sh doctor
+```
+
+MCP 服务在宿主机运行，通过 `docker exec` 调用容器内桥接脚本，不开放新端口。完整配置与工具说明见 [mcp/README.md](mcp/README.md)。
+
+> 该接口能读取界面已渲染的内容，但不是微信数据库，无法获取完整历史或离线搜索；发送操作等同于桌面输入。
+
 ## 目录结构
 
 ```
@@ -230,6 +245,7 @@ wechat-selkies/
 ├── Dockerfile                  # Docker 镜像构建文件
 ├── LICENSE                     # License
 ├── README.md                   # 项目说明文档
+├── mcp/                        # MCP 数据桥接服务
 ├── config/                     # 配置和数据持久化目录
 └── root/                       # 容器初始化文件
     ├── defaults/
